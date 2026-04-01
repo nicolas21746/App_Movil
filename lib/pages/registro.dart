@@ -18,10 +18,12 @@ class _RegistroState extends State<Registro> {
   bool cargando = false;
 
   Future<void> registrarUsuario() async {
-    // Validación básica
+    print("🚀 Iniciando registro...");
+
     if (controllerUser.text.isEmpty ||
         controllerPass.text.isEmpty ||
         controllerEmail.text.isEmpty) {
+      print("⚠️ Campos vacíos");
       setState(() => mensaje = "Por favor, llena todos los campos");
       return;
     }
@@ -29,32 +31,62 @@ class _RegistroState extends State<Registro> {
     setState(() => cargando = true);
 
     try {
+      final url = "http://10.0.2.2:8080/users";
+
+      final body = {
+        "username": controllerUser.text,
+        "password": controllerPass.text,
+        "email": controllerEmail.text,
+      };
+
+      print("📡 URL: $url");
+      print("📦 BODY: $body");
+
       final response = await http.post(
-        Uri.parse("http://10.0.2.2:8080/users"), // Tu endpoint de creación
+        Uri.parse(url),
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "username": controllerUser.text,
-          "password": controllerPass.text,
-          "email": controllerEmail.text,
-        }),
+        body: jsonEncode(body),
       );
 
+      print("📥 STATUS: ${response.statusCode}");
+      print("📥 RESPONSE: ${response.body}");
+
       if (response.statusCode == 200 || response.statusCode == 201) {
+        print("✅ Registro exitoso");
+
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("¡Cuenta creada con éxito! Inicia sesión."),
           ),
         );
-        // Regresamos al Login para que el usuario entre con sus nuevas credenciales
-        Navigator.pop(context);
+
+        print("➡️ Navegando a login...");
+
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
       } else {
+        print("❌ Error backend");
         setState(() => mensaje = "Error: ${response.body}");
       }
-    } catch (e) {
+    } catch (e, stack) {
+      print("💥 EXCEPCIÓN: $e");
+      print("🧠 STACK: $stack");
+
       setState(() => mensaje = "Error de conexión con el servidor");
     } finally {
-      setState(() => cargando = false);
+      if (mounted) {
+        setState(() => cargando = false);
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    controllerUser.dispose();
+    controllerPass.dispose();
+    controllerEmail.dispose();
+    super.dispose();
   }
 
   @override
@@ -64,24 +96,26 @@ class _RegistroState extends State<Registro> {
         title: const Text("Crear Cuenta"),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: Colors.orangeAccent,
+        foregroundColor: const Color.fromARGB(255, 104, 122, 254),
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
             const SizedBox(height: 20),
+
             const Text(
               "Regístrate",
               style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.bold,
-                color: Colors.orangeAccent,
+                color: Color.fromARGB(255, 104, 122, 254),
               ),
             ),
+
             const SizedBox(height: 30),
 
-            _campoTexto(controllerUser, Icons.person, "Nombre de usuario"),
-            _campoTexto(controllerEmail, Icons.email, "Correo electrónico"),
+            _campoTexto(controllerUser, Icons.person, "Usuario"),
+            _campoTexto(controllerEmail, Icons.email, "Email"),
             _campoTexto(
               controllerPass,
               Icons.lock,
@@ -96,7 +130,7 @@ class _RegistroState extends State<Registro> {
                 : ElevatedButton(
                     onPressed: registrarUsuario,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orangeAccent,
+                      backgroundColor: const Color.fromARGB(255, 104, 122, 254),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 80,
                         vertical: 15,
@@ -107,23 +141,28 @@ class _RegistroState extends State<Registro> {
                     ),
                     child: const Text(
                       "Registrarme",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
+                      style: TextStyle(color: Colors.white),
                     ),
                   ),
 
-            const SizedBox(height: 20),
-            Text(
-              mensaje,
-              style: const TextStyle(color: Colors.red),
-              textAlign: TextAlign.center,
+            const SizedBox(height: 15),
+
+            TextButton(
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, '/login');
+              },
+              child: const Text("¿Ya tienes cuenta? Inicia sesión"),
             ),
+
+            const SizedBox(height: 10),
+
+            Text(mensaje, style: const TextStyle(color: Colors.red)),
           ],
         ),
       ),
     );
   }
 
-  // Widget reutilizable (puedes moverlo a un archivo separado después)
   Widget _campoTexto(
     TextEditingController controller,
     IconData icon,
@@ -142,7 +181,7 @@ class _RegistroState extends State<Registro> {
         controller: controller,
         obscureText: esPassword,
         decoration: InputDecoration(
-          icon: Icon(icon, color: Colors.orangeAccent),
+          icon: Icon(icon, color: const Color.fromARGB(255, 104, 122, 254)),
           hintText: hint,
           border: InputBorder.none,
         ),

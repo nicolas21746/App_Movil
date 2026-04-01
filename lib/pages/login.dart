@@ -1,136 +1,175 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
+import 'package:app_de_chats/style/style.dart';
 
-class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+// Variables globales
+String? username;
+String? email;
+
+class Login extends StatefulWidget {
+  const Login({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  State<Login> createState() => _LoginState();
 }
 
-class _LoginPageState extends State<LoginPage> {
-  final TextEditingController controllerUser = TextEditingController();
-  final TextEditingController controllerPass = TextEditingController();
+class _LoginState extends State<Login> {
+  // 1. Controladores y variables de estado (Deben ir aquí)
+  TextEditingController controllerUser = TextEditingController();
+  TextEditingController controllerPass = TextEditingController();
   String mensaje = '';
 
-  Future<void> login() async {
-    try {
-      final response = await http
-          .post(
-            Uri.parse("http://10.0.2.2:8080/users/login"),
-            headers: {"Content-Type": "application/json"},
-            body: jsonEncode({
-              "username": controllerUser.text,
-              "password": controllerPass.text,
-            }),
-          )
-          .timeout(const Duration(seconds: 10)); // Evita que la app se congele
+  // 2. Función para conectar con el backend
+  Future<void> iniciarSesion() async {
+    // Validaciones locales
+    if (controllerUser.text.isEmpty || controllerPass.text.isEmpty) {
+      setState(() => mensaje = "Completa todos los campos");
+      return;
+    }
 
-      if (!mounted) return; // Evita errores si el usuario cerró la pantalla
+    if (controllerPass.text.length < 6) {
+      setState(() => mensaje = "Mínimo 8 caracteres");
+      return;
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse("http://10.0.2.2:8080/users/login"), // Tu IP de backend
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "username": controllerUser.text,
+          "password": controllerPass.text,
+        }),
+      );
 
       if (response.statusCode == 200) {
-        // Navegamos pasando el nombre de usuario para el chat
+        setState(() {
+          mensaje = "Inicio de sesión exitoso";
+          username = controllerUser.text;
+        });
+
+        if (!mounted) return;
+        // Navegamos al chat pasando el nombre como argumento
         Navigator.pushReplacementNamed(
           context,
           '/chat',
           arguments: controllerUser.text,
         );
+      } else if (response.statusCode == 401) {
+        setState(() => mensaje = "Usuario o contraseña incorrectos");
       } else {
-        setState(() => mensaje = "Credenciales incorrectas");
+        setState(() => mensaje = "Error: ${response.statusCode}");
       }
     } catch (e) {
-      if (!mounted) return;
-      setState(() => mensaje = "Error: Verifica tu conexión y el servidor");
+      setState(() => mensaje = "Error de conexión con el servidor");
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height: 80),
-            const CircleAvatar(
-              radius: 70,
-              backgroundColor: Color(0xFFF1F7F3),
-              child: Icon(Icons.person, size: 80, color: Colors.orangeAccent),
-              // Usa tu AssetImage aquí si ya tienes la imagen
-            ),
-            const SizedBox(height: 40),
-            _campoTexto(controllerUser, Icons.person, "Usuario"),
-            _campoTexto(
-              controllerPass,
-              Icons.lock,
-              "Password",
-              esPassword: true,
-            ),
-
-            TextButton(
-              onPressed: () {},
-              child: const Text(
-                '¿Olvidaste tu contraseña?',
-                style: TextStyle(color: Colors.grey),
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Column(
+            children: <Widget>[
+              // Avatar
+              Container(
+                padding: const EdgeInsets.only(top: 70.0),
+                width: 170.0,
+                height: 170.0,
+                child: const CircleAvatar(
+                  backgroundColor: Color(0xFFF1F7F3),
+                  child: Icon(Icons.person, size: 80, color: Colors.grey),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 20),
-
-            ElevatedButton(
-              onPressed: login,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orangeAccent,
+              Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 100,
-                  vertical: 15,
+                  horizontal: 20,
+                  vertical: 30,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                child: Column(
+                  children: [
+                    // Campo Usuario
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: AppStyles.inputContainerDecoration,
+                      child: TextField(
+                        controller: controllerUser,
+                        decoration: const InputDecoration(
+                          icon: Icon(Icons.person, color: Colors.black),
+                          hintText: 'Nombre de usuario',
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Campo Contraseña
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: AppStyles.inputContainerDecoration,
+                      child: TextField(
+                        controller: controllerPass,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          icon: Icon(Icons.vpn_key, color: Colors.black),
+                          hintText: 'Contraseña',
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // Botón Iniciar Sesión
+                    ElevatedButton(
+                      onPressed: iniciarSesion,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(
+                          255,
+                          104,
+                          122,
+                          254,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30.0),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 50,
+                          vertical: 15,
+                        ),
+                      ),
+                      child: const Text(
+                        "Iniciar sesión",
+                        style: TextStyle(color: Colors.white, fontSize: 16),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    // Mensaje de Error
+                    Text(
+                      mensaje,
+                      style: const TextStyle(fontSize: 16.0, color: Colors.red),
+                    ),
+
+                    // Ir a Registro
+                    TextButton(
+                      onPressed: () =>
+                          Navigator.pushReplacementNamed(context, '/registro'),
+                      child: const Text("¿No tienes cuenta? Regístrate aquí"),
+                    ),
+                  ],
                 ),
               ),
-              child: const Text(
-                "Ingresar",
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Botón para ir a registro si no tiene cuenta
-            TextButton(
-              onPressed: () => Navigator.pushNamed(context, '/registro'),
-              child: const Text("¿No tienes cuenta? Regístrate aquí"),
-            ),
-
-            Text(mensaje, style: const TextStyle(color: Colors.red)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _campoTexto(
-    TextEditingController controller,
-    IconData icon,
-    String hint, {
-    bool esPassword = false,
-  }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(50),
-        color: Colors.white,
-        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: esPassword,
-        decoration: InputDecoration(
-          icon: Icon(icon, color: Colors.orangeAccent),
-          hintText: hint,
-          border: InputBorder.none,
+            ],
+          ),
         ),
       ),
     );
