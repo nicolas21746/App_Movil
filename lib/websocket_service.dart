@@ -7,25 +7,22 @@ class WebSocketService {
   StompClient? stompClient;
   bool _isConnected = false;
 
-  void connect(Function(dynamic) onMessageReceived) {
+  void connect(String chatId, Function(dynamic) onMessageReceived) {
     stompClient = StompClient(
       config: StompConfig(
-        url: 'ws://10.0.2.2:8080/ws', // ✅ SIN sockJS
+        url: 'ws://10.0.2.2:8080/ws',
 
         onConnect: (StompFrame frame) {
-          print('✅ Conectado al WebSocket');
+          print('✅ Conectado a sala: $chatId');
           _isConnected = true;
 
+          // 🔥 SUSCRIPCIÓN A SALA
           stompClient?.subscribe(
-            destination: '/topic/public',
+            destination: '/topic/chat/$chatId',
             callback: (frame) {
               if (frame.body != null) {
-                try {
-                  final data = jsonDecode(frame.body!);
-                  onMessageReceived(data);
-                } catch (e) {
-                  print("❌ Error parseando mensaje: $e");
-                }
+                final data = jsonDecode(frame.body!);
+                onMessageReceived(data);
               }
             },
           );
@@ -36,11 +33,7 @@ class WebSocketService {
           await Future.delayed(const Duration(milliseconds: 200));
         },
 
-        onWebSocketError: (error) {
-          print('❌ Error WebSocket: $error');
-        },
-
-        onDisconnect: (frame) {
+        onDisconnect: (_) {
           print('🔌 Desconectado');
           _isConnected = false;
         },
@@ -53,27 +46,28 @@ class WebSocketService {
     stompClient?.activate();
   }
 
-  void sendMessage(String sender, String message) {
-    if (!_isConnected || stompClient == null) {
-      print("⚠️ No conectado aún");
-      return;
-    }
+  // 🔥 MENSAJE A SALA
+  void sendMessage(String sender, String message, String chatId) {
+    if (!_isConnected || stompClient == null) return;
 
     stompClient!.send(
-      destination: '/app/sendMessage',
-      body: jsonEncode({"sender": sender, "content": message, "type": "CHAT"}),
+      destination: '/app/chat.sendMessage',
+      body: jsonEncode({
+        "sender": sender,
+        "content": message,
+        "chatId": chatId,
+        "type": "CHAT",
+      }),
     );
   }
 
-  void addUser(String username) {
-    if (!_isConnected || stompClient == null) {
-      print("⚠️ No conectado aún");
-      return;
-    }
+  // 🔥 UNIRSE A SALA
+  void addUser(String username, String chatId) {
+    if (!_isConnected || stompClient == null) return;
 
     stompClient!.send(
-      destination: '/app/addUser',
-      body: jsonEncode({"sender": username, "type": "JOIN"}),
+      destination: '/app/chat.addUser',
+      body: jsonEncode({"sender": username, "chatId": chatId, "type": "JOIN"}),
     );
   }
 
