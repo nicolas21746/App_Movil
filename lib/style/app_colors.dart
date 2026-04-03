@@ -16,4 +16,6 @@ class AppColors {
   static const textPrimary = Color(0xFFE2E8F5);
   static const textMuted = Color(0xFF5A6585);
   static const green = Color(0xFF22D3A5);
+  static const grey= Color(0xFF808080);
+  static const transparent = Color.fromARGB(0, 0, 0, 0);
 }

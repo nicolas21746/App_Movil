@@ -1,4 +1,6 @@
+import 'package:app_de_chats/style/app_colors.dart';
 import 'package:flutter/material.dart';
+
 
 class CustomAvatar extends StatelessWidget {
   final IconData icon;
@@ -11,7 +13,7 @@ class CustomAvatar extends StatelessWidget {
     return CircleAvatar(
       radius: size * 0.75,
       backgroundColor: const Color(0xFFF1F7F3),
-      child: Icon(icon, size: size, color: Colors.grey),
+      child: Icon(icon, size: size, color: AppColors.grey),
     );
   }
 }

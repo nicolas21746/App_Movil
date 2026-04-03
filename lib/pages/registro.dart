@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 
 class Registro extends StatefulWidget {
   const Registro({super.key});
-
   @override
   State<Registro> createState() => _RegistroState();
 }
@@ -16,7 +15,6 @@ class _RegistroState extends State<Registro> {
   final TextEditingController controllerUser = TextEditingController();
   final TextEditingController controllerPass = TextEditingController();
   final TextEditingController controllerEmail = TextEditingController();
-
   String mensaje = '';
   bool cargando = false;
 
@@ -54,7 +52,7 @@ class _RegistroState extends State<Registro> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Crear Cuenta"),
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.transparent,
         elevation: 0,
         foregroundColor: AppColors.primary,
       ),
@@ -108,12 +106,9 @@ class _RegistroState extends State<Registro> {
             const SizedBox(height: 15),
 
             TextButton(
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, '/login');
-              },
+              onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
               child: const Text("¿Ya tienes cuenta? Inicia sesión"),
             ),
-
             const SizedBox(height: 10),
 
             Text(mensaje, style: const TextStyle(color: Colors.red)),

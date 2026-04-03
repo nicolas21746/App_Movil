@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:app_de_chats/services/api_config.dart';
 import 'package:http/http.dart' as http;
 
 class AuthResult {
@@ -9,10 +10,9 @@ class AuthResult {
 
 class AuthService {
   // Configuración del Backend 
-  //static const String baseUrl = "http://10.0.2.2:8080";
-  static const String baseUrl = "http://10.0.2.2:3000"; //para Mockoon
+  static const String _url = ApiConfig.baseUrl;
 
-  // --- LÓGICA DE LOGIN MODULARIZADA ---
+  // --- LÓGICA DE LOGIN  ---
   static Future<AuthResult> login(String username, String password) async {
     // 1. Validaciones de Negocio
     if (username.isEmpty || password.isEmpty) {
@@ -24,7 +24,7 @@ class AuthService {
 
     try {
       final response = await http.post(
-        Uri.parse("$baseUrl/users/login"),
+        Uri.parse("$_url/users/login"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"username": username, "password": password}),
       );
@@ -49,7 +49,7 @@ class AuthService {
 
     try {
       final response = await http.post(
-        Uri.parse("$baseUrl/users"),
+        Uri.parse("$_url/users"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"username": user, "password": pass, "email": email}),
       );

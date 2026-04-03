@@ -1,7 +1,7 @@
 class ChatMessage {
-  final String sender;
-  final String content;
-  final String type;
+  final String sender; //Quien
+  final String content; //Mensaje
+  final String type; //Tipo
 
   ChatMessage({required this.sender, required this.content, required this.type});
 

@@ -1,22 +1,27 @@
 import 'dart:convert';
+import 'package:app_de_chats/services/api_config.dart';
 import 'package:stomp_dart_client/stomp.dart';
 import 'package:stomp_dart_client/stomp_config.dart';
 import 'package:stomp_dart_client/stomp_frame.dart';
 
 class WebSocketService {
+  static final WebSocketService _instance = WebSocketService._internal();
+  factory WebSocketService() => _instance;
+  WebSocketService._internal();
   StompClient? stompClient;
   bool _isConnected = false;
 
   void connect(String chatId, Function(dynamic) onMessageReceived) {
+    if (_isConnected) return; //Para evitar duplicacion
+
     stompClient = StompClient(
       config: StompConfig(
-        url: 'ws://10.0.2.2:8080/ws',
-
+        url: ApiConfig.wsUrl,
         onConnect: (StompFrame frame) {
-          print('✅ Conectado a sala: $chatId');
+          print('Conectado a sala: $chatId');
           _isConnected = true;
 
-          // 🔥 SUSCRIPCIÓN A SALA
+          // SUSCRIPCIÓN A SALA
           stompClient?.subscribe(
             destination: '/topic/chat/$chatId',
             callback: (frame) {

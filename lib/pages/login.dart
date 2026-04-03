@@ -16,21 +16,21 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  // Controladores y variables de estado (Deben ir aquí)
+  // Controladores y variables de estado 
   TextEditingController controllerUser = TextEditingController();
   TextEditingController controllerPass = TextEditingController();
   String mensaje = '';
 
   // Función para conectar con el backend
   Future<void> iniciarSesion() async {
-    //llamamos al service para validacion
+    //llamamos al Authservice para validacion
     final resultado = await AuthService.login(controllerUser.text, controllerPass.text);
 
     setState(() => mensaje = resultado.message);
 
     if (resultado.success) {
       if (!mounted) return;
-      username = controllerUser.text; // Guardamos el nombre global
+      username = controllerUser.text; // Guardamos el nombre 
       Navigator.pushReplacementNamed(context, '/chat', arguments: username);
   }
 }
